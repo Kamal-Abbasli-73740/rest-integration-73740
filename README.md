@@ -11,7 +11,7 @@
 - **Partner GitHub Repo:** https://github.com/vistula-team-project-74025/rest-integration-74025
 
 ## About This Project
-This is a Java 21 + Spring Boot web app for managing notes. Each student runs their own separate app and their own databases:
+This is a Java 21 + Spring Boot web app for managing notes with full CRUD (Create, Read, Update, Delete). Each student runs their own separate app and their own databases:
 - **PostgreSQL (Supabase):** saves regular notes (`id`, `title`, `content`).
 - **MongoDB Atlas:** saves notes with flexible `tags` lists.
 - **Cross-App REST Connection:** our backend uses Spring Boot `RestClient` to call our partner's API and show their notes on our page under **External Partner Items**. Both apps talk to each other over HTTP REST APIs without touching each other's databases directly. If the partner server is sleeping or offline, our app does not crash—it just shows an offline status and keeps working normally.
@@ -78,11 +78,29 @@ flowchart LR
 }
 ```
 
-### 3. Delete a SQL Note
+### 3. Update (Edit) a SQL Note
+**Request:** `PUT /api/sql/notes/6`
+```json
+{
+  "title": "Updated Test Note",
+  "content": "Edited via PUT endpoint"
+}
+```
+
+**Response (`200 OK`):**
+```json
+{
+  "id": 6,
+  "title": "Updated Test Note",
+  "content": "Edited via PUT endpoint"
+}
+```
+
+### 4. Delete a SQL Note
 **Request:** `DELETE /api/sql/notes/6`  
 **Response:** `204 No Content`
 
-### 4. Local NoSQL Notes (MongoDB)
+### 5. Local NoSQL Notes (MongoDB)
 - `GET /api/nosql/notes` — returns all MongoDB notes.
 - `POST /api/nosql/notes` — creates a note with tags:
 ```json
@@ -92,9 +110,10 @@ flowchart LR
   "tags": ["java", "spring-boot", "cloud"]
 }
 ```
-- `DELETE /api/nosql/notes/{id}` — deletes a MongoDB note.
+- `PUT /api/nosql/notes/{id}` — updates an existing MongoDB note's title, content, and tags (`200 OK`).
+- `DELETE /api/nosql/notes/{id}` — deletes a MongoDB note (`204 No Content`).
 
-### 5. Get Partner Notes (Cross-App Call)
+### 6. Get Partner Notes (Cross-App Call)
 **Request:** `GET /api/partner/notes`
 
 **Response when partner is awake (`200 OK`):**
